@@ -1,369 +1,222 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f97316" />
-  <title>Indian Visa & IVAC Tracker</title>
-  <meta name="description" content="Visa application & delivery status tracker" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f97316">
+  <title>Indian Visa &amp; IVAC Tracker</title>
+  <meta name="description" content="Visa application &amp; delivery status">
 
   <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cloudflare.com" />
+  <link rel="preconnect" href="https://cloudflare.com">
+  <link rel="stylesheet" href="https://cloudflare.com">
 
   <!-- Google Fonts -->
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin="">
+  <link href="https://googleapis.com" rel="stylesheet">
 
-  <!-- OCR & Barcode Scanner Libs -->
+  <!-- OCR & Scanner Libs -->
   <script src="https://jsdelivr.net"></script>
   <script src="https://unpkg.com"></script>
 
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-solid: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: rgba(148, 163, 184, 0.25);
-      --primary: #f97316;
-      --primary-hover: #ea580c;
-      --accent: #10b981;
-      --shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
-      --input-bg: #f8fafc;
-    }
+  <!-- External Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="flag-strip">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
 
-    body.dark {
-      --bg: #0b1120;
-      --surface: rgba(30, 41, 59, 0.82);
-      --surface-solid: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.15);
-      --shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.45);
-      --input-bg: #0f172a;
-    }
+  <main class="page-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="chakra">
+          <i class="fa-solid fa-passport"></i>
+        </div>
+        <div>
+          <div class="eyebrow">TRAVEL • INDIA • WITH • US</div>
+          <h1>Indian Visa &amp; IVAC Tracker</h1>
+          <p>Visa application &amp; delivery status</p>
+        </div>
+      </div>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+      <!-- THEME TOGGLE BUTTON -->
+      <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </header>
 
-    body {
-      font-family: 'Inter', 'Hind Siliguri', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 64px;
-      transition: background 0.3s ease, color 0.3s ease;
-    }
+    <!-- HERO GRID -->
+    <section class="hero-grid">
+      <!-- SEARCH CARD -->
+      <div class="search-card">
+        <div class="section-kicker">
+          <span class="dot"></span> Secure status lookup
+        </div>
+        <h2>Check your visa application</h2>
+        <p class="muted">আপনার BGD অ্যাপ্লিকেশন নম্বর এবং পাসপোর্ট নম্বর লিখুন। স্ট্যাটাস ইংরেজি এবং বাংলায় প্রদর্শিত হবে।</p>
 
-    .bengali { font-family: 'Hind Siliguri', sans-serif; }
+        <form id="statusForm" autocomplete="off">
+          <div class="inputs-row">
+            <!-- APPLICATION -->
+            <div class="field">
+              <label for="applicationId">Application ID <span>BGD No</span></label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-file-invoice"></i>
+                <input id="applicationId" maxlength="12" placeholder="e.g. BGDxxxxxxxxx" required class="uppercase-input" oninput="this.value = this.value.toUpperCase();">
+                <button type="button" class="field-btn" id="toggleAppId">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <div class="recent-dropdown" id="recentDropdown"></div>
+            </div>
 
-    /* Indian Flag Top Accent Bar */
-    .flag-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      height: 5px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .flag-strip span:nth-child(1) { background: #ff9933; }
-    .flag-strip span:nth-child(2) { background: #ffffff; }
-    .flag-strip span:nth-child(3) { background: #138808; }
+            <!-- PASSPORT -->
+            <div class="field">
+              <label for="passportNo">Passport Number <span>Passport</span></label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-passport"></i>
+                <input id="passportNo" maxlength="9" minlength="6" placeholder="e.g. A21xxxxxx" required class="uppercase-input" oninput="this.value = this.value.toUpperCase();">
+                <button type="button" class="field-btn" id="togglePassport">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
 
-    .page-shell {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px 18px;
-    }
+            <!-- SCAN BUTTON -->
+            <button class="scan-btn" type="button" id="scanBtn">
+              <i class="fa-solid fa-camera"></i>
+              <strong>SCAN</strong>
+              <small>Receipt OCR</small>
+            </button>
+          </div>
 
-    /* Topbar */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 28px;
-      gap: 16px;
-    }
+          <div class="form-actions">
+            <button class="primary-btn" id="submitBtn" type="submit">
+              <i class="fa-solid fa-magnifying-glass"></i> Check Status
+            </button>
+            <button class="secondary-btn" type="button" id="clearBtn">
+              <i class="fa-solid fa-eraser"></i> Clear
+            </button>
+          </div>
+        </form>
 
-    .brand { display: flex; align-items: center; gap: 14px; }
+        <div class="recent-hint">
+          <i class="fa-regular fa-clock"></i> Click the Application ID field while empty to view previous searches.
+        </div>
+      </div>
 
-    .chakra {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #f97316, #fb923c);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      box-shadow: 0 10px 25px -5px rgba(249, 115, 22, 0.45);
-      flex-shrink: 0;
-    }
+      <!-- CONTACT CARD -->
+      <aside class="info-card compact-contact-card">
+        <div class="mini-flag">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="compact-contact-icon">
+          <i class="fa-brands fa-whatsapp"></i>
+        </div>
+        <h3 class="bengali">ভিসা প্রসেসিং সংক্রান্ত যেকোনো সমস্যার জন্য যোগাযোগ করুন।</h3>
+        <p class="compact-contact-sub bengali">স্লট / অ্যাপয়েন্টমেন্ট প্রয়োজন হলে আপনার তথ্য দিন।</p>
+        <form id="sidebarLeadForm" autocomplete="off">
+          <label class="compact-label bengali" for="sidebarLeadName">নাম / Name</label>
+          <input class="compact-input" id="sidebarLeadName" type="text" maxlength="100" placeholder="আপনার নাম" required>
 
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      color: var(--primary);
-      margin-bottom: 2px;
-    }
+          <label class="compact-label bengali" for="sidebarLeadWhatsapp">WhatsApp নম্বর</label>
+          <input class="compact-input" id="sidebarLeadWhatsapp" type="tel" maxlength="20" inputmode="tel" placeholder="+8801XXXXXXXXX" required>
 
-    .brand h1 { font-size: 21px; font-weight: 800; line-height: 1.25; }
-    .brand p { font-size: 13px; color: var(--muted); }
+          <button class="compact-contact-btn bengali" id="sidebarLeadSubmit" type="submit">
+            <i class="fa-brands fa-whatsapp"></i> যোগাযোগ করুন
+          </button>
+          <div class="compact-contact-msg" id="sidebarLeadMessage"></div>
+        </form>
+      </aside>
+    </section>
 
-    .theme-toggle-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 17px;
-      display: grid;
-      place-items: center;
-      backdrop-filter: blur(12px);
-      transition: transform 0.2s ease;
-    }
-    .theme-toggle-btn:hover { transform: translateY(-2px); }
+    <!-- PROGRESS PANEL -->
+    <section class="progress-panel" id="progressPanel" hidden>
+      <div class="progress-head">
+        <div><span class="live-dot"></span> Fetching Application from Visa Server...</div>
+        <span id="progressText">Connecting…</span>
+      </div>
+      <div class="retro-progress-frame">
+        <div class="retro-progress-fill" id="progressBar"></div>
+      </div>
+      <div class="progress-stepper-horizontal" id="progressSteps"></div>
+    </section>
 
-    /* Hero Grid */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.65fr 1fr;
-      gap: 22px;
-      align-items: start;
-    }
+    <!-- RESULTS -->
+    <section class="results" id="results" hidden>
+      <div class="result-top">
+        <div>
+          <div class="section-kicker"><span class="dot green"></span> Status report</div>
+          <h2 id="resultTitle">Application status</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="result-privacy-toggle" id="toggleResultPrivacy" type="button" aria-label="Hide applicant information" title="Hide applicant information">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+          <button class="secondary-btn compact" id="newSearchBtn">
+            <i class="fa-solid fa-rotate-left"></i> New Search
+          </button>
+        </div>
+      </div>
 
-    @media (max-width: 860px) {
-      .hero-grid { grid-template-columns: 1fr; }
-    }
+      <div class="result-grid">
+        <!-- VISA CARD -->
+        <article class="result-card visa-card">
+          <div class="result-card-head">
+            <div class="result-icon"><i class="fa-solid fa-passport"></i></div>
+            <div>
+              <span>VISA PORTAL</span>
+              <h3>Visa Application Status <span class="bengali" style="font-size:12px;color:var(--muted);">• ভিসা আবেদনের অবস্থা</span></h3>
+            </div>
+            <span class="status-pill" id="visaPill">—</span>
+          </div>
+          <div class="status-message bilingual-status" id="visaMessage">
+            <div class="status-en">—</div>
+            <div class="status-bn">—</div>
+          </div>
+        </article>
 
-    .search-card, .info-card, .result-card, .progress-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 26px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(16px);
-    }
+        <!-- DELIVERY PASSTRACK -->
+        <article class="result-card">
+          <div class="result-card-head">
+            <div class="result-icon green-icon"><i class="fa-solid fa-truck-fast"></i></div>
+            <div>
+              <span>IVAC PASSTRACK</span>
+              <h3>Delivery Tracker <span class="bengali" style="font-size:12px;color:var(--muted);">• ডেলিভারি ট্র্যাকার</span></h3>
+            </div>
+            <span class="status-pill" id="passPill">—</span>
+          </div>
+          <div class="applicant-line">
+            <div><small>Applicant</small><strong id="applicantName">—</strong></div>
+            <div><small>Webfile</small><strong id="webfileNo">—</strong></div>
+          </div>
+          <div id="deliveryTable"></div>
+        </article>
+      </div>
+    </section>
 
-    .section-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--primary);
-      background: rgba(249, 115, 22, 0.1);
-      padding: 5px 12px;
-      border-radius: 99px;
-      margin-bottom: 12px;
-    }
+    <!-- FOOTER -->
+    <footer>
+      <span><i class="fa-solid fa-shield-halved"></i> Secure API connection</span>
+      <span id="lastApi">API: checking…</span>
+      <span class="visitor-counter" title="আজকের অনলাইন ভিজিটর"><i class="fa-solid fa-eye"></i> আজকের ভিজিটর: <strong id="dailyVisitors">188</strong></span>
+      <span class="developer-info"><i class="fa-solid fa-code"></i> Developed by <strong class="developer-name">🦇 Viper</strong></span>
+    </footer>
+  </main>
 
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--primary);
-    }
-    .dot.green { background: var(--accent); }
-
-    h2 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
-    .muted { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
-
-    /* Inputs */
-    .inputs-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 14px;
-      align-items: end;
-    }
-
-    @media (max-width: 640px) {
-      .inputs-row { grid-template-columns: 1fr; }
-    }
-
-    .field { position: relative; }
-
-    .field label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 7px;
-    }
-    .field label span { color: var(--muted); font-weight: 500; font-size: 12px; }
-
-    .input-wrap {
-      display: flex;
-      align-items: center;
-      background: var(--input-bg);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 0 12px;
-      height: 48px;
-      transition: all 0.2s ease;
-    }
-
-    .input-wrap:focus-within {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.15);
-    }
-
-    .input-wrap i { color: var(--muted); font-size: 15px; }
-
-    .input-wrap input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
-      padding: 0 10px;
-      outline: none;
-      width: 100%;
-    }
-
-    .field-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    .scan-btn {
-      height: 48px;
-      padding: 0 16px;
-      border-radius: 14px;
-      border: 1.5px dashed var(--primary);
-      background: rgba(249, 115, 22, 0.08);
-      color: var(--primary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .scan-btn:hover { background: rgba(249, 115, 22, 0.16); transform: translateY(-1px); }
-    .scan-btn strong { font-size: 12px; letter-spacing: 0.5px; }
-    .scan-btn small { font-size: 10px; opacity: 0.85; }
-
-    .form-actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 18px;
-    }
-
-    .primary-btn, .secondary-btn, .compact-contact-btn {
-      height: 48px;
-      padding: 0 22px;
-      border-radius: 14px;
-      font-size: 15px;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .primary-btn {
-      flex: 1;
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      color: #fff;
-      box-shadow: 0 10px 20px -6px rgba(249, 115, 22, 0.5);
-    }
-    .primary-btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
-
-    .secondary-btn {
-      background: var(--input-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .secondary-btn:hover { background: var(--border); }
-
-    .recent-hint {
-      margin-top: 14px;
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Recent Dropdown */
-    .recent-dropdown {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      background: var(--surface-solid);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-top: 6px;
-      box-shadow: var(--shadow);
-      z-index: 50;
-      display: none;
-      overflow: hidden;
-    }
-    .recent-item {
-      padding: 10px 14px;
-      font-size: 13px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-    }
-    .recent-item:hover { background: rgba(249, 115, 22, 0.08); }
-
-    /* Contact Sidebar Card */
-    .compact-contact-card { position: relative; overflow: hidden; }
-    .compact-contact-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(16, 185, 129, 0.14);
-      color: #10b981;
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      margin-bottom: 12px;
-    }
-    .compact-contact-card h3 { font-size: 18px; line-height: 1.4; margin-bottom: 6px; }
-    .compact-contact-sub { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
-    .compact-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-    .compact-input {
-      width: 100%;
-      height: 44px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: var(--input-bg);
-      color: var(--text);
-      padding: 0 12px;
-      margin-bottom: 12px;
-      font-size: 14px;
-      outline: none;
-    }
-    .compact-input:focus { border-color: #10b981; }
-    .compact-contact-btn {
-      width: 100%;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff;
-      box-shadow: 0 10px 20px -6px rgba(16, 185, 129, 0.45);
-    }
-    .compact-contact-btn:hover { transform: translateY(-2px); }
-
-    /* Modern Progress Panel */
-    .progress-panel { margin-top: 22px; }
-    .progress-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 14px;
-      font-weight: 600;
+  <!-- NEWS TICKER -->
+  <div id="ivacNoticeTicker">
+    <div id="ivacNoticeLabel"><i class="fa-solid fa-bullhorn"></i> জরুরি নোটিশ</div>
+    <div id="ivacTickerWindow">
+      <div id="ivacTickerText">
+        জরুরি প্রয়োজনে সকল প্রকার ভিসা ফাইল প্রসেসিংয়ের জন্য যোগাযোগ করুন। &nbsp;&nbsp;&nbsp; 🇮🇳 ট্যুরিস্ট ভিসা: বৈধ পাসপোর্ট (কমপক্ষে ৬ মাস মেয়াদ ও ২টি খালি পৃষ্ঠা) ● পুরোনো পাসপোর্ট ● সাদা ব্যাকগ্রাউন্ডের সাম্প্রতিক ২×২ ইঞ্চি রঙিন ছবি ● NID অথবা জন্মনিবন্ধন ● ৬ মাসের কম পুরোনো বিদ্যুৎ/গ্যাস/ল্যান্ডলাইন বিল ● আর্থিক সক্ষমতার প্রমাণ। | 🏥 মেডিক্যাল ভিসা: স্থানীয় চিকিৎসকের মেডিক্যাল রিপোর্ট ● ভারতের হাসপাতালের Valid Appointment Letter। | 🎓 স্টুডেন্ট ভিসা: ভারতের শিক্ষা প্রতিষ্ঠানের Admission/Bonafide Letter ● Bank Solvency Papers। | 💼 বিজনেস ভিসা: কোম্পানির Letter ● ভারতের Invitation Letter ● Trade License ও TIN ● ৬ মাসের Bank Statement। | ⚠️ সতর্কতা: এই প্ল্যাটফর্মটি কোনো সরকারি বা প্রাতিষ্ঠানিক ভারতীয় ভিসা পোর্টাল নয়।
+      </div>
+    </div>
+  </div>
